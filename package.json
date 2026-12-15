@@ -1,0 +1,17 @@
+{
+  "name": "vkus-dostavka",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Мини-проект доставки еды: сайт для клиентов, панель ресторана и сервер на Node.js",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "set-password": "node server.js --set-password"
+  },
+  "dependencies": {
+    "pg": "^8.16.0"
+  }
+}

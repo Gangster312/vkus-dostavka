@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ВкусДоставка — доставка еды</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container header__inner">
+      <a href="#" class="logo">🍽️ ВкусДоставка</a>
+      <div class="header__actions">
+        <button class="ghost-btn" id="historyOpen">📋 Мои заказы</button>
+        <button class="cart-btn" id="cartOpen">
+          🛒 Корзина <span class="cart-btn__count" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Горячая еда за 30 минут</h1>
+      <p>Выбирайте блюда, добавляйте в корзину и следите за доставкой.</p>
+    </section>
+
+    <section class="controls">
+      <input type="search" id="search" class="search" placeholder="Поиск блюда..." />
+      <div class="categories" id="categories"></div>
+    </section>
+
+    <section class="menu" id="menu"></section>
+    <p class="empty" id="menuEmpty" hidden>Ничего не найдено 😔</p>
+  </main>
+
+  <!-- Корзина -->
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="drawer" id="cart" aria-hidden="true">
+    <div class="drawer__head">
+      <h2>Корзина</h2>
+      <button class="icon-btn" id="cartClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="drawer__body" id="cartItems"></div>
+    <div class="drawer__foot">
+      <div class="row"><span>Блюда</span><span id="subtotal">0 ₽</span></div>
+      <div class="row"><span>Доставка</span><span id="delivery">0 ₽</span></div>
+      <div class="row row--total"><span>Итого</span><span id="total">0 ₽</span></div>
+      <p class="hint" id="freeHint"></p>
+      <button class="btn btn--primary btn--block" id="checkoutBtn">Оформить заказ</button>
+    </div>
+  </aside>
+
+  <!-- Оформление -->
+  <div class="modal" id="checkout" hidden>
+    <form class="modal__box" id="checkoutForm" novalidate>
+      <div class="drawer__head">
+        <h2>Оформление заказа</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Закрыть">✕</button>
+      </div>
+      <label>Имя<input name="name" required minlength="2" /></label>
+      <label>Телефон<input name="phone" type="tel" required placeholder="+7 900 000-00-00" /></label>
+      <label>Адрес<input name="address" required placeholder="Улица, дом, квартира" /></label>
+      <label>Комментарий<textarea name="comment" rows="2"></textarea></label>
+      <fieldset class="pay">
+        <legend>Оплата</legend>
+        <label><input type="radio" name="pay" value="card" checked /> Картой курьеру</label>
+        <label><input type="radio" name="pay" value="cash" /> Наличными</label>
+      </fieldset>
+      <p class="error" id="formError"></p>
+      <button class="btn btn--primary btn--block" type="submit">Подтвердить — <span id="checkoutTotal"></span></button>
+    </form>
+  </div>
+
+  <!-- Статус заказа -->
+  <div class="modal" id="tracking" hidden>
+    <div class="modal__box">
+      <div class="drawer__head">
+        <h2>Заказ <span id="orderId"></span></h2>
+        <button type="button" class="icon-btn" data-close aria-label="Закрыть">✕</button>
+      </div>
+      <ol class="steps" id="steps"></ol>
+      <p class="hint" id="eta"></p>
+    </div>
+  </div>
+
+  <!-- История заказов -->
+  <div class="modal" id="history" hidden>
+    <div class="modal__box modal__box--wide">
+      <div class="drawer__head">
+        <h2>Мои заказы</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Закрыть">✕</button>
+      </div>
+      <div id="historyList"></div>
+      <button type="button" class="link-btn" id="historyClear">Скрыть историю</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

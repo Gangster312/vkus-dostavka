@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Панель ресторана — ВкусДоставка</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body class="admin">
+  <header class="header">
+    <div class="container header__inner">
+      <span class="logo">🍽️ ВкусДоставка <span class="logo__tag">панель ресторана</span></span>
+      <div class="header__actions">
+        <a class="ghost-btn" href="/" target="_blank">Открыть сайт ↗</a>
+        <button class="ghost-btn" id="logout" hidden>Выйти</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Вход владельца -->
+  <section class="login" id="login" hidden>
+    <form class="login__box" id="loginForm">
+      <h1>Вход для ресторана</h1>
+      <p class="muted">Пароль при первом запуске сервера сохраняется в файл <code>data/admin-password.txt</code>.</p>
+      <label>Пароль<input type="password" name="password" autocomplete="current-password" required autofocus /></label>
+      <p class="error" id="loginError"></p>
+      <button class="btn btn--primary btn--block" type="submit">Войти</button>
+    </form>
+  </section>
+
+  <main class="container" id="app" hidden>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="overview">📊 Обзор</button>
+      <button class="tab" data-tab="orders">🧾 Заказы <span class="tab__count" id="newCount" hidden></span></button>
+      <button class="tab" data-tab="menu">📋 Меню</button>
+    </nav>
+
+    <!-- Обзор -->
+    <section class="panel" id="tab-overview">
+      <div class="panel__head">
+        <h1>Продажи</h1>
+        <div class="seg" id="period">
+          <button data-days="1" class="active">Сегодня</button>
+          <button data-days="7">7 дней</button>
+          <button data-days="30">30 дней</button>
+          <button data-days="0">Всё время</button>
+        </div>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>Выручка по дням <span class="muted" id="chartRange"></span></h2>
+          <div class="chart" id="revenueChart"></div>
+        </div>
+        <div class="card">
+          <h2>Сейчас в работе</h2>
+          <div id="pipeline"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Популярные блюда <span class="muted">за выбранный период</span></h2>
+        <div id="topDishes"></div>
+      </div>
+
+      <p class="demo-note">
+        Нет данных для проверки отчётов?
+        <button class="link-btn" id="seedDemo">Добавить тестовые заказы за 30 дней</button>
+      </p>
+    </section>
+
+    <!-- Заказы -->
+    <section class="panel" id="tab-orders" hidden>
+      <div class="panel__head">
+        <h1>Заказы</h1>
+        <input type="search" class="search search--small" id="orderSearch" placeholder="Номер, имя или телефон" />
+      </div>
+      <div class="categories" id="orderFilters"></div>
+      <div class="orders-grid" id="ordersList"></div>
+    </section>
+
+    <!-- Меню -->
+    <section class="panel" id="tab-menu" hidden>
+      <div class="panel__head">
+        <h1>Меню</h1>
+        <button class="btn btn--primary" id="addDish">+ Добавить блюдо</button>
+      </div>
+      <p class="muted">Выключите блюдо, если оно закончилось, — на сайте оно сразу станет «Временно нет».</p>
+      <div class="menu-table" id="menuTable"></div>
+    </section>
+  </main>
+
+  <!-- Редактирование блюда -->
+  <div class="modal" id="dishModal" hidden>
+    <form class="modal__box" id="dishForm" novalidate>
+      <div class="drawer__head">
+        <h2 id="dishModalTitle">Блюдо</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Закрыть">✕</button>
+      </div>
+      <input type="hidden" name="id" />
+      <label>Название<input name="title" required /></label>
+      <label>Описание<input name="desc" /></label>
+      <div class="form-row">
+        <label>Категория<input name="cat" list="catList" required /></label>
+        <label>Цена, ₽<input name="price" type="number" min="1" step="1" required /></label>
+      </div>
+      <div class="form-row">
+        <label>Вес / объём<input name="weight" placeholder="300 г" /></label>
+        <label>Эмодзи<input name="emoji" maxlength="4" placeholder="🍽️" /></label>
+      </div>
+      <label>Фото
+        <input name="photo" placeholder="Ссылка на фото или номер снимка Unsplash" />
+      </label>
+      <div class="photo-preview" id="photoPreview"></div>
+      <datalist id="catList"></datalist>
+      <p class="error" id="dishError"></p>
+      <button class="btn btn--primary btn--block" type="submit">Сохранить</button>
+    </form>
+  </div>
+
+  <div class="tooltip" id="tooltip" hidden></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="data.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
