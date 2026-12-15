@@ -7,7 +7,8 @@
 //   PORT            порт (по умолчанию 3000)
 //   HOST            адрес (по умолчанию 0.0.0.0)
 //   DATABASE_URL    адрес Postgres; без него данные хранятся в файле data/restaurant.db (SQLite)
-//   ADMIN_PASSWORD  пароль владельца; если задан, сервер при запуске выставляет именно его
+//   ADMIN_PASSWORD  начальный пароль владельца. Применяется при первом запуске и каждый раз,
+//                   когда его значение меняют в настройках хостинга; смена пароля в панели его не трогает
 //   TRUST_PROXY=1   сервер стоит за прокси хостинга (Render): адрес посетителя брать из заголовков
 
 const http = require("node:http");
@@ -74,18 +75,24 @@ async function checkPassword(password) {
   const test = crypto.scryptSync(password, salt, 64);
   return crypto.timingSafeEqual(test, Buffer.from(hash, "hex"));
 }
-async function setPassword(pw) {
+async function setPassword(pw, { keepSession } = {}) {
   await setSetting("password_hash", hashPassword(pw));
-  await db.run("DELETE FROM sessions"); // все старые входы становятся недействительными
+  // все остальные входы становятся недействительными
+  if (keepSession) await db.run("DELETE FROM sessions WHERE token <> ?", [keepSession]);
+  else await db.run("DELETE FROM sessions");
 }
+const PW_MIN = 8, PW_MAX = 200;
 
 async function setupPassword() {
   const envPw = process.env.ADMIN_PASSWORD;
   if (envPw) {
-    // Пароль задан в настройках хостинга — выставляем его, если он поменялся
-    if (envPw.length < 8) throw new Error("ADMIN_PASSWORD должен быть не короче 8 символов");
-    if (!(await checkPassword(envPw))) {
+    // Пароль задан в настройках хостинга. Применяем его, только если само значение переменной
+    // поменялось с прошлого раза, — иначе пароль, сменённый в панели, сбрасывался бы при каждом перезапуске.
+    if (envPw.length < PW_MIN) throw new Error(`ADMIN_PASSWORD должен быть не короче ${PW_MIN} символов`);
+    const mark = crypto.createHash("sha256").update("vkus-env:" + envPw).digest("hex");
+    if ((await getSetting("env_password_mark")) !== mark || !(await getSetting("password_hash"))) {
       await setPassword(envPw);
+      await setSetting("env_password_mark", mark);
       console.log("Пароль владельца взят из переменной ADMIN_PASSWORD.");
     }
     return;
@@ -458,6 +465,19 @@ async function handleApi(req, res, url) {
     const sub = pathname.slice("/api/admin".length);
     let m;
 
+    if (method === "POST" && sub === "/password") {
+      if (rateLimited("login:" + ip, ...LIMITS.loginPerIp)) {
+        return send(res, 429, { error: "Слишком много попыток. Подождите минуту." });
+      }
+      const { current, next } = await readJson(req);
+      if (!(await checkPassword(current))) return send(res, 403, { error: "Текущий пароль неверный" });
+      if (typeof next !== "string" || next.length < PW_MIN) return send(res, 400, { error: `Новый пароль — не короче ${PW_MIN} символов` });
+      if (next.length > PW_MAX) return send(res, 400, { error: "Слишком длинный пароль" });
+      if (next === current) return send(res, 400, { error: "Новый пароль совпадает с текущим" });
+      await setPassword(next, { keepSession: getCookie(req, "sid") });
+      fs.rmSync(PASSWORD_FILE, { force: true }); // старый пароль в файле больше не нужен
+      return send(res, 200, { ok: true });
+    }
     if (method === "GET" && sub === "/orders") {
       const rows = await db.all("SELECT * FROM orders ORDER BY id");
       return send(res, 200, { orders: rows.map((r) => orderRow(r, { forOwner: true })) });
@@ -513,7 +533,7 @@ async function main() {
   const setPwIndex = process.argv.indexOf("--set-password");
   if (setPwIndex !== -1) {
     const pw = process.argv[setPwIndex + 1];
-    if (!pw || pw.length < 8) {
+    if (!pw || pw.length < PW_MIN) {
       console.error("Пароль должен быть не короче 8 символов: node server.js --set-password НОВЫЙ_ПАРОЛЬ");
       process.exit(1);
     }

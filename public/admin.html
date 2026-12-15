@@ -13,6 +13,7 @@
       <span class="logo">🍽️ ВкусДоставка <span class="logo__tag">панель ресторана</span></span>
       <div class="header__actions">
         <a class="ghost-btn" href="/" target="_blank">Открыть сайт ↗</a>
+        <button class="ghost-btn" id="changePw" hidden>🔑 Пароль</button>
         <button class="ghost-btn" id="logout" hidden>Выйти</button>
       </div>
     </div>
@@ -22,7 +23,7 @@
   <section class="login" id="login" hidden>
     <form class="login__box" id="loginForm">
       <h1>Вход для ресторана</h1>
-      <p class="muted">Пароль при первом запуске сервера сохраняется в файл <code>data/admin-password.txt</code>.</p>
+      <p class="muted">Введите пароль владельца. Сменить его можно в панели после входа.</p>
       <label>Пароль<input type="password" name="password" autocomplete="current-password" required autofocus /></label>
       <p class="error" id="loginError"></p>
       <button class="btn btn--primary btn--block" type="submit">Войти</button>
@@ -118,6 +119,23 @@
       <datalist id="catList"></datalist>
       <p class="error" id="dishError"></p>
       <button class="btn btn--primary btn--block" type="submit">Сохранить</button>
+    </form>
+  </div>
+
+  <!-- Смена пароля -->
+  <div class="modal" id="pwModal" hidden>
+    <form class="modal__box" id="pwForm" novalidate>
+      <div class="drawer__head">
+        <h2>Сменить пароль</h2>
+        <button type="button" class="icon-btn" data-close aria-label="Закрыть">✕</button>
+      </div>
+      <input type="text" name="username" value="owner" autocomplete="username" hidden />
+      <label>Текущий пароль<input type="password" name="current" autocomplete="current-password" required /></label>
+      <label>Новый пароль<input type="password" name="next" autocomplete="new-password" minlength="8" required /></label>
+      <label>Новый пароль ещё раз<input type="password" name="repeat" autocomplete="new-password" minlength="8" required /></label>
+      <p class="muted">Не короче 8 символов. После смены на других устройствах нужно будет войти заново.</p>
+      <p class="error" id="pwError"></p>
+      <button class="btn btn--primary btn--block" type="submit">Сменить пароль</button>
     </form>
   </div>
 

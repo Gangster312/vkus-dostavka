@@ -26,6 +26,7 @@ async function boot() {
   $("#login").hidden = true;
   $("#app").hidden = false;
   $("#logout").hidden = false;
+  $("#changePw").hidden = false;
   await Promise.all([loadOrders(), loadMenu()]);
   const startTab = ["overview", "orders", "menu"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
   showTab(startTab);
@@ -35,6 +36,8 @@ async function boot() {
 function showLogin() {
   $("#app").hidden = true;
   $("#logout").hidden = true;
+  $("#changePw").hidden = true;
+  document.querySelectorAll(".modal").forEach((m) => (m.hidden = true));
   $("#login").hidden = false;
   $("#loginForm").password.focus();
 }
@@ -54,6 +57,37 @@ $("#loginForm").addEventListener("submit", async (e) => {
 $("#logout").addEventListener("click", async () => {
   await api("/logout", { method: "POST" }).catch(() => {});
   location.reload();
+});
+
+// ===== Смена пароля =====
+$("#changePw").addEventListener("click", () => {
+  $("#pwForm").reset();
+  $("#pwError").textContent = "";
+  $("#pwModal").hidden = false;
+  $("#pwForm").current.focus();
+});
+
+$("#pwForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target.elements;
+  const err = (t) => ($("#pwError").textContent = t);
+  err("");
+  if (!f.current.value) return err("Введите текущий пароль");
+  if (f.next.value.length < 8) return err("Новый пароль — не короче 8 символов");
+  if (f.next.value !== f.repeat.value) return err("Новые пароли не совпадают");
+  const btn = e.target.querySelector("[type=submit]");
+  btn.disabled = true;
+  try {
+    await api("/admin/password", { method: "POST", body: { current: f.current.value, next: f.next.value } });
+    e.target.reset();
+    $("#pwModal").hidden = true;
+    toast("Пароль изменён. На других устройствах нужно войти заново.");
+  } catch (ex) {
+    if (ex.status === 401) showLogin();
+    else err(ex.message);
+  } finally {
+    btn.disabled = false;
+  }
 });
 
 // Любой запрос владельца: если сессия истекла — показываем вход
