@@ -68,7 +68,17 @@ async function openPostgres(url) {
     let i = 0;
     return sql.replace(/\?/g, () => "$" + ++i);
   };
-  await pool.query(SCHEMA(true));
+  // База на хостинге может просыпаться или ещё создаваться — пробуем до ~2 минут
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await pool.query(SCHEMA(true));
+      break;
+    } catch (err) {
+      if (attempt >= 12) throw err;
+      console.log(`База пока недоступна (${err.message}), повтор через 10 с…`);
+      await new Promise((r) => setTimeout(r, 10e3));
+    }
+  }
   return {
     kind: "postgres",
     async all(sql, params = []) {
