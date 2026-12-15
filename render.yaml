@@ -1,0 +1,32 @@
+# Настройки для Render: сайт + база Postgres (бесплатные тарифы, Франкфурт)
+databases:
+  - name: vkus-dostavka-db
+    plan: free
+    region: frankfurt
+    postgresMajorVersion: "17"
+    databaseName: vkus_dostavka_db
+    user: vkus_dostavka_db_user
+    ipAllowList: [] # доступ к базе только изнутри Render
+
+services:
+  - type: web
+    name: vkus-dostavka
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: vkus-dostavka-db
+          property: connectionString
+      - key: ADMIN_PASSWORD # пароль владельца: Render придумает его сам, смотреть на странице Environment
+        generateValue: true
